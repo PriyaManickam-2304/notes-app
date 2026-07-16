@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Notes App</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f9;
+        max-width: 500px;
+        margin: 40px auto;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+
+      .input-area {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      #noteInput {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+
+      button {
+        padding: 10px 16px;
+        font-size: 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .input-area button {
+        background-color: #4caf50;
+        color: white;
+      }
+
+      #notesList {
+        list-style: none;
+        padding: 0;
+      }
+
+      #notesList li {
+        background: white;
+        margin-bottom: 10px;
+        padding: 12px 15px;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      #notesList li button {
+        background-color: #e74c3c;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📝 My Notes</h1>
+
+    <div class="input-area">
+      <input type="text" id="noteInput" placeholder="Write a note..." />
+      <button onclick="addNote()">Add Note</button>
+    </div>
+
+    <ul id="notesList"></ul>
+
+    <script>
+      async function loadNotes() {
+        const response = await fetch('/notes');
+        const notes = await response.json();
+
+        const list = document.getElementById('notesList');
+        list.innerHTML = '';
+
+        notes.forEach((note) => {
+          const li = document.createElement('li');
+
+          const span = document.createElement('span');
+          span.textContent = note.text;
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.onclick = () => deleteNote(note.id);
+
+          li.appendChild(span);
+          li.appendChild(deleteBtn);
+          list.appendChild(li);
+        });
+      }
+
+      async function addNote() {
+        const input = document.getElementById('noteInput');
+        const text = input.value.trim();
+        if (text === '') return;
+
+        await fetch('/notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text }),
+        });
+
+        input.value = '';
+        loadNotes();
+      }
+
+      async function deleteNote(id) {
+        await fetch('/notes/' + id, { method: 'DELETE' });
+        loadNotes();
+      }
+
+      loadNotes();
+    </script>
+  </body>
+</html>
